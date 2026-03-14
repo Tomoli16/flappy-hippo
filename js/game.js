@@ -88,10 +88,9 @@ function resetGame() {
     elements.gameOverScreen.classList.add('hidden');
     elements.newHighScoreMsg.classList.add('hidden');
     
-    gameLoop();
-}
-
-function drawBackground() {
+        lastRenderTime = 0;
+        logicAccumulator = 0;
+        requestAnimationFrame(gameLoop);
     if (state.level === 1) {
         ctx.fillStyle = '#70c5ce';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -124,25 +123,54 @@ function drawPlateau() {
     
     ctx.fillStyle = '#27ae60';
     ctx.fillRect(state.plateauX - 5, 170, 90, 15);
-    
-    if (state.gameStarted && state.gameActive) {
-        state.plateauX -= config.SCROLL_SPEED;
-    }
 }
 
-function gameLoop() {
+let lastRenderTime = 0;
+let logicAccumulator = 0;
+const TIME_STEP = 1000 / 120; // Garantiert 120 Logik-Updates pro Sekunde (wie auf deinem Mac lokal)
+
+function gameLoop(timestamp) {
     if (!state.gameActive) return;
-    
-    drawBackground();
-    drawPlateau();
-    hippo.update();
-    hippo.draw();
-    handlePipes();
-    
-    if (state.gameStarted) {
-        state.frames++;
-    }
     requestAnimationFrame(gameLoop);
+
+    if (!lastRenderTime) {
+        lastRenderTime = timestamp;
+        return; // Im ersten Frame nur Zeit initialisieren
+    }
+
+    let deltaTime = timestamp - lastRenderTime;
+    lastRenderTime = timestamp;
+
+    // Verhindern, dass nach Tab-Wechsel riesige Zeitsprünge passieren
+    if (deltaTime > 100) deltaTime = 100;
+
+    logicAccumulator += deltaTime;
+
+    // Fixed Timestep Loop (Entkoppelt Physik von der Framerate des Monitors)
+    while (logicAccumulator >= TIME_STEP) {
+        if (!state.gameActive) break;
+
+        if (state.gameStarted) {
+            state.frames++;
+            // Plateau auf Basis der Schwierigkeit mitbewegen
+            let diffConfig = difficulties[state.difficulty] || difficulties['medium'];
+            if (state.plateauX + 90 >= 0) {
+                state.plateauX -= diffConfig.SCROLL_SPEED;
+            }
+        }
+        hippo.update();
+        updatePipes();
+        
+        logicAccumulator -= TIME_STEP;
+    }
+
+    // Rendern nach der Logik
+    if (state.gameActive) {
+        drawBackground();
+        drawPlateau();
+        drawPipes();
+        hippo.draw();
+    }
 }
 
 // Set difficulty right before game starts if user changed it
@@ -152,4 +180,4 @@ elements.difficultySelect.addEventListener('change', (e) => {
 });
 
 // Spiel automatisch starten beim ersten Aufruf
-gameLoop();
+requestAnimationFrame(gameLoop);

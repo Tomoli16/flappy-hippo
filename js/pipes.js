@@ -73,7 +73,7 @@ class Pipe {
     }
 }
 
-function handlePipes() {
+function updatePipes() {
     if (!state.gameStarted) return;
     
     let diffConfig = difficulties[state.difficulty] || difficulties['medium'];
@@ -82,12 +82,17 @@ function handlePipes() {
     }
     
     for (let i = pipes.length - 1; i >= 0; i--) {
-        pipes[i].draw();
         pipes[i].update();
         
         // Röhren entfernen, die aus dem Bild sind
         if (pipes[i].x + pipes[i].width < 0) {
             pipes.splice(i, 1);
         }
+    }
+}
+
+function drawPipes() {
+    for (let i = 0; i < pipes.length; i++) {
+        pipes[i].draw();
     }
 }
