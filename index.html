@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Hippo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas" width="320" height="480"></canvas>
+        <div id="scoreDisplay">Score: <span id="score">0</span></div>
+        <div id="highScoreDisplay">Highscore: <span id="highScore">0</span></div>
+        <div id="coinDisplay">Münzen: <span id="coins">0</span></div>
+        <div id="levelDisplay">Level: <span id="level">1</span></div>
+        
+        <div id="gameOverScreen" class="hidden">
+            <h2>Game Over!</h2>
+            <h3 id="newHighScoreMsg" class="hidden" style="color: #f1c40f; text-shadow: 2px 2px 0 #000; margin: 0 0 10px 0;">Neuer Highscore!</h3>
+            <p>Score: <span id="finalScore">0</span></p>
+            <p>Highscore: <span id="finalHighScore">0</span></p>
+            <p style="color: #f1c40f; margin-top: 10px;">+ <span id="earnedCoins">0</span> Münzen!</p>
+            
+            <div style="margin: 10px 0;">
+                <label for="difficultySelect" style="font-size: 16px;">Schwierigkeit:</label>
+                <select id="difficultySelect" style="padding: 5px; border-radius: 5px; font-size: 16px; background-color: #34495e; color: white; border: none; outline: none; margin-left: 5px;">
+                    <option value="easy">Easy (0.5x Coins)</option>
+                    <option value="medium">Medium (1x Coins)</option>
+                    <option value="hard">Hard (2x Coins)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button id="restartBtn">Neustart</button>
+                <button id="shopBtn" style="background-color: #9b59b6;">Shop</button>
+            </div>
+        </div>
+
+        <!-- Shop UI -->
+        <div id="shopScreen" class="hidden">
+            <div class="shop-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #7f8c8d; padding-bottom: 10px; margin-bottom: 15px;">
+                    <h2 style="margin: 0;">Hipposhop</h2>
+                    <button id="closeShopTopBtn" style="margin: 0; background-color: #e74c3c; padding: 5px 10px; font-size: 14px;">X</button>
+                </div>
+                <div class="shop-coins">Dein Guthaben: <span id="shopCoinAmount" style="color: #f1c40f;">0</span> Münzen</div>
+                <div class="shop-grid">
+                    <div class="shop-category">
+                        <h3>Farben</h3>
+                        <div id="shopColors"></div>
+                    </div>
+                    <div class="shop-category">
+                        <h3>Flügel</h3>
+                        <div id="shopWings"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/globals.js"></script>
+    <script src="js/shop.js"></script>
+    <script src="js/hippo.js"></script>
+    <script src="js/pipes.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
